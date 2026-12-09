@@ -45,3 +45,18 @@ Persoonlijk logboek met geteste oplossingen voor hardware- en desktopproblemen o
 ## 4. Windows-programma's onder Wine (Ashampoo Snap 365)
 * **Bevinding:** Schermafbeelding- en opnametools die diepe Windows DirectX/Desktop Duplication-hooks gebruiken crashen onder Wine met een `page fault` en laten een verduisterd scherm achter.
 * **Herstel & alternatief:** Sluit een vastgelopen Wine-overlay met `wineserver -k` en gebruik natieve Linux-tools zoals **Flameshot** of **OBS Studio**.
+---
+
+## 5. YubiKey 2FA voor `sudo` (FIDO2 / U2F via PAM)
+* **Pakketten installeren & sleutel registreren:**
+  ```bash
+  sudo apt install -y libpam-u2f pamu2fcfg
+  mkdir -p ~/.config/Yubico
+  pamu2fcfg > ~/.config/Yubico/u2f_keys
+  ```
+* **Verplichte tweede factor (`required`) boven `common-auth` plaatsen:**
+  *(Omdat biometrische modules zoals `howdy` en `fprintd` in `common-auth` op `sufficient` staan, moet `pam_u2f` bovenaan `/etc/pam.d/sudo` staan).*
+  ```bash
+  sudo cp /etc/pam.d/sudo /etc/pam.d/sudo.bak
+  sudo sed -i '1i auth required pam_u2f.so cue' /etc/pam.d/sudo
+  ```
